@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bike Sharing Demand Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981; /* Eco Green */
+            --primary-hover: #059669;
+            --background: #f3f4f6;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f3f4f6 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            background: var(--surface);
+            width: 100%;
+            max-width: 850px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* Header Section with SVG illustration */
+        .header-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-banner h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        .header-banner p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        /* Floating Bike Animation Graphic */
+        .bike-icon {
+            margin-top: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Form Layout */
+        form {
+            padding: 2.5rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 1.2rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.4rem;
+            grid-column: 1 / -1;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+            form {
+                padding: 1.5rem;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background-color: #f9fafb;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            grid-column: 1 / -1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
+
+        /* Result Dashboard Component */
+        .result-card {
+            grid-column: 1 / -1;
+            background: #ecfdf5;
+            border: 2px dashed #a7f3d0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1rem;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .result-card h3 {
+            color: var(--primary-hover);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .result-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #065f46;
+        }
+
+        /* Keyframe Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-banner">
+        <h1>Bike Sharing Demand Predictor</h1>
+        <p>AI-Powered Linear Regression Forecasting System</p>
+
+        <svg class="bike-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5.5" cy="17.5" r="3.5"></circle>
+            <circle cx="18.5" cy="17.5" r="3.5"></circle>
+            <path d="M15 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-3 5.5V14h3.5m-7-5.5h6.5L18.5 14"></path>
+        </svg>
+    </div>
+
+    <form method="post">
+        <div class="grid-layout">
+
+            <h2 class="section-title">Time & Schedule Context</h2>
+
+            <div class="input-group">
+                <label for="hours">Hour of the Day (0-23)</label>
+                <input type="number" id="hours" name="hours" min="0" max="23" placeholder="e.g. 14" required>
+            </div>
+
+            <div class="input-group">
+                <label for="seasons">Current Season</label>
+                <select id="seasons" name="seasons" required>
+                    <option value="" disabled selected>-- Select Season --</option>
+                    <option value="1">Winter</option>
+                    <option value="2">Summer</option>
+                    <option value="3">Autumn</option>
+                    <option value="4">Spring</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="holiday">Is it a Public Holiday?</label>
+                <select id="holiday" name="holiday" required>
+                    <option value="" disabled selected>-- Select Option --</option>
+                    <option value="1">Yes, Regular Holiday</option>
+                    <option value="0">No, Working Day</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="functioning">Is it a Business Functioning Day?</label>
+                <select id="functioning" name="functioning" required>
+                    <option value="" disabled selected>-- Select Option --</option>
+                    <option value="1">Yes, System Active</option>
+                    <option value="0">No, System Suspended</option>
+                </select>
+            </div>
+
+            <h2 class="section-title">Weather & Environment</h2>
+
+            <div class="input-group">
+                <label for="temperature">Temperature (°C)</label>
+                <input type="number" id="temperature" step="any" name="temperature" placeholder="e.g. 21.5" required>
+            </div>
+
+            <div class="input-group">
+                <label for="humidity">Humidity (%)</label>
+                <input type="number" id="humidity" name="humidity" min="0" max="100" placeholder="e.g. 45" required>
+            </div>
+
+            <div class="input-group">
+                <label for="wind">Wind Speed (m/s)</label>
+                <input type="number" id="wind" step="any" name="wind" placeholder="e.g. 1.8" required>
+            </div>
+
+            <div class="input-group">
+                <label for="visibility">Visibility (10m)</label>
+                <input type="number" id="visibility" name="visibility" placeholder="e.g. 2000" required>
+            </div>
+
+            <div class="input-group">
+                <label for="dewpoint">Dew Point Temperature (°C)</label>
+                <input type="number" id="dewpoint" step="any" name="dewpoint" placeholder="e.g. 12.4" required>
+            </div>
+
+            <div class="input-group">
+                <label for="radiation">Solar Radiation (MJ/m²)</label>
+                <input type="number" id="radiation" step="any" name="radiation" placeholder="e.g. 0.00" required>
+            </div>
+
+            <div class="input-group">
+                <label for="rainfall">Rainfall (mm)</label>
+                <input type="number" id="rainfall" step="any" name="rainfall" placeholder="e.g. 0.0" required>
+            </div>
+
+            <div class="input-group">
+                <label for="snowfall">Snowfall (cm)</label>
+                <input type="number" id="snowfall" step="any" name="snowfall" placeholder="e.g. 0.0" required>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                Run Predictive Analysis
+            </button>
+
+            {% if bike_arr %}
+            <div class="result-card">
+                <h3>Predicted Rental Demand</h3>
+                <div class="result-number">{{ bike_arr }} <span style="font-size: 1.2rem; font-weight: 500; color: var(--text-muted)">Bikes</span></div>
+            </div>
+            {% endif %}
+
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
